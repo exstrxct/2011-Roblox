@@ -1183,6 +1183,10 @@ GM_registerMenuCommand('Disable ROBLOX 2011', function() {
         waitForElm('body > div').then(() => {
             $('body > div:not(#user-agreements-checker-container)').remove();
         });
+
+        waitForElm('#wrap').then(() => {
+            $('#wrap').remove()
+        })
     };
     let unsupported = true;
     let loggedIn = $('meta[name="user-data"]').length > 0;
