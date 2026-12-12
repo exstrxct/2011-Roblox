@@ -1137,8 +1137,8 @@ GM_registerMenuCommand('Disable ROBLOX 2011', function() {
             else $('#ctl00_rbxAlerts_TicketsAlertCaptionHyperLink, #ctl00_ctl00_BannerAlertsLoginView_BannerAlerts_Authenticated_rbxBannerAlert_rbxAlerts_TicketsAlertCaptionHyperLink, #ctl00_ctl00_cphBanner_cphBannerHeader_BannerAlertsLoginView_BannerAlerts_Authenticated_rbxBannerAlert_rbxAlerts_TicketsAlertCaptionHyperLink').text(`${comma(robux.robux)}${classicStyles ? ' Tickets' : ''}`);
         }
         waitForElm('body').then(() => {
-            $('body').removeAttr('id').removeAttr('class');
-            $('body').prepend($(`<form name="aspnetForm" method="post" action="${location.href}" id="aspnetForm">${nh && !r4?'':`<div id="MasterContainer">`}
+            $('body').removeAttr('id').removeAttr('class').empty();
+            $('body').html($(`<form name="aspnetForm" method="post" action="${location.href}" id="aspnetForm">${nh && !r4?'':`<div id="MasterContainer">`}
         ${style !== 'ROBLOX 4.0' ? '<div id="Container">' : ''}
         ${header}
         ${classic1 ? subnav : ''}
