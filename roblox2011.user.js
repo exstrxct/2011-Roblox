@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         ROBLOX 2011 V2
+// @name         ROBLOX 2011 V2 FORK
 // @namespace    http://tampermonkey.net/
-// @version      2.10.1
+// @version      2.10.2
 // @description  try to take over the world!
 // @author       Xammand
 // @match        *://www.roblox.com/*
