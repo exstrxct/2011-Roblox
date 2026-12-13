@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         ROBLOX 2011 V2 FORK
+// @name         RBX11 Fork Edition
 // @namespace    http://tampermonkey.net/
-// @version      2.10.2
+// @version      2.10.3
 // @description  try to take over the world!
 // @author       Xammand & Exstrxct
 // @match        *://www.roblox.com/*
@@ -15,6 +15,8 @@
 // @grant        GM_registerMenuCommand
 // @grant        unsafeWindow
 // @grant        GM_xmlhttpRequest
+// @include      roblox://*
+// @include      roblox-player://*
 // @connect      www.roblox.com
 // @connect      about.roblox.com
 // @connect      avatar.roblox.com
@@ -5225,9 +5227,42 @@ GM_registerMenuCommand('Disable ROBLOX 2011', function() {
             $(this).next('.ui-accordion-content').removeClass('ui-accordion-content-active');
         };
     });
-    $(document).on('click', 'a[onclick*="Roblox.GameLauncher"], span[onclick*="Roblox.GameLauncher"], div[onclick*="Roblox.GameLauncher"]', function() {
-        $('#PlaceLauncherStatusPanel').show();
-    });
+    function buildLaunchUri(method, args) {
+        if (method === 'editGameInStudio') return `roblox-studio:1+launchmode:edit+task:EditPlace+placeId:${args[0]}`;
+        if (method === 'joinGameInstance') return `roblox://experiences/start?placeId=${args[0]}&gameInstanceId=${args[1]}`;
+        return `roblox://experiences/start?placeId=${args[0]}`;
+    }
+    function openProtocolUri(uri) {
+        const a = document.createElement('a');
+        a.href = uri;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+    let launcherTimeout;
+    document.addEventListener('click', function(e) {
+        const el = e.target.closest('[onclick*="Roblox.GameLauncher"]');
+        if (!el) return;
+        const m = /Roblox\.GameLauncher\.(\w+)\(([^)]*)\)/.exec(el.getAttribute('onclick'));
+        if (!m) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const args = m[2].split(',').map(a => a.trim().replace(/^['"]|['"]$/g, ''));
+        const uri = buildLaunchUri(m[1], args);
+        const $panel = $('#PlaceLauncherStatusPanel');
+        $panel.find('.RobloxLaunchFallback').remove();
+        $panel.show();
+        clearTimeout(launcherTimeout);
+        openProtocolUri(uri);
+        const $link = $('<div class="RobloxLaunchFallback" style="text-align:center;margin-top:8px;font-size:11px;"><a href="#">Roblox didn\'t open? Click here.</a></div>');
+        $link.find('a').on('click', function() {
+            window.location.href = uri;
+            return false;
+        });
+        $panel.find('.modalPopup').append($link);
+        launcherTimeout = setTimeout(() => $panel.hide(), 10000);
+    }, true);
     $(document).on('click', '.CancelPlaceLauncherButton', function() {
         $('#PlaceLauncherStatusPanel').hide();
         return false;
